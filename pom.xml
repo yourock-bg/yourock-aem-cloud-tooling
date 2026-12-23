@@ -46,8 +46,8 @@
         <sling.resource.filter.version>1.0.0</sling.resource.filter.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <aem.sdk.api>2026.12.30337.20261217T152825Z-261200</aem.sdk.api>
-        <aemanalyser.version>1.6.6</aemanalyser.version>
+        <aem.sdk.api>2026.1.23963.20260108T001551Z-251200</aem.sdk.api>
+        <aemanalyser.version>1.7.12</aemanalyser.version>
         <componentGroupName>YouRock | AEMaaCS Tools</componentGroupName>
     </properties>
 
