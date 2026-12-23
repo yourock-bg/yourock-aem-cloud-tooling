@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<head>
+    <sly data-sly-use.clientLib="/libs/granite/sightly/templates/clientlib.html"/>
+    <link rel="Shortcut Icon" href="https://sf.medi.de/logo/medi-logo.svg" sizes="any" type="image/svg+xml">
+    <title>Content Publish</title>
+</head>
+<body class="coral--light foundation-layout-util-maximized-alt">
+<sly data-sly-call="${clientLib.all @ categories=['coralui3','granite.ui.coral.foundation']}"/>
+
+<div class="foundation-layout-panel">
+    <div class="foundation-layout-panel-header">
+        <betty-titlebar>
+            <betty-titlebar-title>
+                <span aria-level="1" class="granite-title" role="heading">${properties.jcr:title}</span>
+            </betty-titlebar-title>
+            <betty-titlebar-primary></betty-titlebar-primary>
+            <betty-titlebar-secondary>
+            </betty-titlebar-secondary>
+        </betty-titlebar>
+    </div>
+    <div class="content-container-inner content-publish-container">
+        <form id="content-publish-form"
+              action="/bin/tree/replication"
+              enctype="application/x-www-form-urlencoded"
+              method="post"
+              novalidate
+              class="coral-Form coral-Form--vertical foundation-layout-util-vmargin">
+            <section class="coral-Form-fieldset">
+                <div class="coral-Form-fieldwrapper">
+                    <foundation-autocomplete
+                            id="custom-pagefield"
+                            class="coral-Form-field foundation-picker-buttonlist"
+                            name="targetPage"
+                            placeholder="Select a page..."
+                            pickersrc="/mnt/overlay/granite/ui/content/coral/foundation/form/pathfield/picker.html?_charset_=utf-8&path={value}&root=%2fcontent&amp;filter=hierarchyNotFile"
+                            aria-labelledby="pagefield-label">
+                        <coral-taglist
+                                foundation-autocomplete-value=""
+                                name="targetPage">
+                        </coral-taglist>
+                    </foundation-autocomplete>
+                </div>
+
+                <div class="foundation-field-edit coral-Form-fieldwrapper coral-Form-fieldwrapper--singleline">
+                    <label id="label-replication-type" class="coral-Form-fieldlabel">Replication Type</label>
+                    <coral-select required class="coral-Form-field" placeholder="Select one" name="action" labelledby="label-replication-type">
+                        <coral-select-item value="add">Activate</coral-select-item>
+                        <coral-select-item value="invalidate">Invalidate</coral-select-item>
+                    </coral-select>
+                </div>
+
+                <div class="foundation-field-edit coral-Form-fieldwrapper coral-Form-fieldwrapper--singleline">
+                    <coral-checkbox data-allowBulkEdit="true" name="onlyActivated" value="true" uncheckedValue="false"
+                                    class="coral-Form-field">
+                        <coral-checkbox-label>Only Activated</coral-checkbox-label>
+                    </coral-checkbox>
+                </div>
+                <div class="foundation-field-edit coral-Form-fieldwrapper coral-Form-fieldwrapper--singleline">
+                    <coral-checkbox data-allowBulkEdit="true" name="onlyModified" value="true"
+                                    uncheckedValue="false"
+                                    class="coral-Form-field">
+                        <coral-checkbox-label>Only Modified</coral-checkbox-label>
+                    </coral-checkbox>
+                </div>
+                <div class="foundation-field-edit coral-Form-fieldwrapper coral-Form-fieldwrapper--singleline">
+                    <coral-checkbox data-allowBulkEdit="true" name="ignoreDeactivated" value="true"
+                                    uncheckedValue="false"
+                                    class="coral-Form-field">
+                        <coral-checkbox-label>Ignore Deactivated</coral-checkbox-label>
+                    </coral-checkbox>
+                </div>
+            </section>
+            <div class="foundation-field-edit coral-Form-fieldwrapper coral-Form-fieldwrapper--singleline">
+                <button is="coral-button"
+                        id="activateTreeBtn"
+                        type="submit"
+                        class="coral-Form-field"
+                        variant="primary">
+                    Run
+                </button>
+            </div>
+        </form>
+        <section class="sse-events-section" aria-live="polite" aria-label="Replication events">
+            <div id="sse-events-output" class="sse-events-box">
+                <div class="sse-events-placeholder">Replication events will appear here after running.</div>
+            </div>
+        </section>
+    </div>
+</div>
+<sly data-sly-call="${clientLib.all @ categories=['medi.admintools.contentpublish']}"/>
+</body>
