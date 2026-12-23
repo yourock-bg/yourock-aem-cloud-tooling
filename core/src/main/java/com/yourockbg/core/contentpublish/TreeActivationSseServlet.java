@@ -94,7 +94,6 @@ public class TreeActivationSseServlet extends SlingAllMethodsServlet {
                     final String pagePath = target.getPagePath();
                     final ActivationFilters filters = ActivationFilters.from(request);
                     treeActivationService.activateTree(
-                            request.getResourceResolver(),
                             pagePath,
                             filters,
                             (eventName, jsonData) -> {
@@ -105,7 +104,7 @@ public class TreeActivationSseServlet extends SlingAllMethodsServlet {
                     );
                     break;
                 case "invalidate":
-                    treeActivationService.invalidate(request.getResourceResolver(),
+                    treeActivationService.invalidate(
                             target.getPagePath(),
                             (eventName, jsonData) -> {
                                 writer.write("event: " + eventName + "\n");
