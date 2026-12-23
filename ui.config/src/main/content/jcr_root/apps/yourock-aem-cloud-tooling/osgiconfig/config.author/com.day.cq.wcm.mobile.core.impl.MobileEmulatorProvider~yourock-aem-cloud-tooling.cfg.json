@@ -1,0 +1,6 @@
+{
+  "mobile.resourceTypes": [
+    "yourock-aem-cloud-tooling/components/page"
+  ],
+  "README": "Indicate which page resource types should display the mobile emulators."
+}

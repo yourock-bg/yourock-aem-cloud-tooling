@@ -1,0 +1,7 @@
+{
+    "scripts": [
+        "create path (sling:OrderedFolder) /content/dam/yourock-aem-cloud-tooling",
+        "create path (nt:unstructured) /content/dam/yourock-aem-cloud-tooling/jcr:content",
+        "set properties on /content/dam/yourock-aem-cloud-tooling/jcr:content\n  set cq:conf{String} to /conf/yourock-aem-cloud-tooling\n  set jcr:title{String} to \"AEMaaCS Tools\"\nend"
+    ]
+}
