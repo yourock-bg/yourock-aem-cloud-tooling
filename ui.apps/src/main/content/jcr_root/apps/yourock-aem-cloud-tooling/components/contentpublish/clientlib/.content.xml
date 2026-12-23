@@ -2,5 +2,5 @@
 <jcr:root xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0"
     jcr:primaryType="cq:ClientLibraryFolder"
     allowProxy="{Boolean}true"
-    categories="[medi.admintools.contentpublish]"
-    jsProcessor="[default:gcc;languageIn=ECMASCRIPT_2015,min:gcc;languageIn=ECMASCRIPT_2015]"/>
+    categories="[yourock.contentpublish]"
+    jsProcessor="[default:gcc;languageIn=ECMASCRIPT_2020,min:gcc;languageIn=ECMASCRIPT_2020]"/>

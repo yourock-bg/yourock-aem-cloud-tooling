@@ -2,7 +2,7 @@
 <jcr:root xmlns:jcr="http://www.jcp.org/jcr/1.0"
           xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
           jcr:primaryType="nt:unstructured"
-          href="/apps/medi/tools/admin/content/contentpublish.html"
+          href="/apps/yourock-aem-cloud-tooling/content/contentpublish.html"
           icon="publish"
           id="yourock__content-publish"
           jcr:description="Publication tool, used for tree activation."
