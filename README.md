@@ -1,5 +1,8 @@
 # YouRock AEMaaCS Tooling
 
+[![Maven Central](https://shields.io)](https://central.sonatype.com/artifact/com.yourock-bg/yourock-aem-cloud-tooling.all)
+[![GitHub Release](https://shields.io)](https://github.com/yourock-bg/yourock-aem-cloud-tooling/releases)
+
 This project provides helpful administrative tools for Adobe Experience Manager as a Cloud Service (AEMaaCS).
 
 ## Prerequisites
@@ -19,7 +22,9 @@ All tools provided by this project can be found in AEM by navigating to **Tools*
 
 ## Installation
 
-1. Add the Maven dependency to your parent `pom.xml` (check [Releases](https://github.com/yourock-bg/yourock-aem-cloud-tooling/releases) for the latest version):
+### Option 1: Embed via Maven Central (Recommended for AEMaaCS)
+
+1. Add the dependency to your parent `pom.xml` (check [Releases](https://github.com/yourock-bg/yourock-aem-cloud-tooling/releases) for the latest version):
 
    ```xml
    <dependency>
@@ -30,15 +35,20 @@ All tools provided by this project can be found in AEM by navigating to **Tools*
    </dependency>
    ```
 
-2. In your `all` module's `pom.xml`, add the following `<embedded>` configuration to `filevault-package-maven-plugin`:
+2. In your `all` module's `pom.xml`, add the dependency to `<dependencies>` and configure `<embedded>` inside `filevault-package-maven-plugin`:
 
    ```xml
    <embedded>
        <groupId>com.yourock-bg</groupId>
        <artifactId>yourock-aem-cloud-tooling.all</artifactId>
+       <type>zip</type>
        <target>/apps/yourcompany-vendor-packages/container/install</target>
    </embedded>
    ```
+
+### Option 2: Manual Installation (Local SDK)
+
+Download `yourock-aem-cloud-tooling.all-1.0.0.zip` directly from the [GitHub Releases](https://github.com/yourock-bg/yourock-aem-cloud-tooling/releases) page and upload/install it via **CRX Package Manager** (`/crx/packmgr`).
 
 ## How to Build
 
