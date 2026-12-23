@@ -13,13 +13,12 @@
  |  See the License for the specific language governing permissions and
  |  limitations under the License.
 -->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.yourock-bg</groupId>
     <artifactId>yourock-aem-cloud-tooling</artifactId>
     <packaging>pom</packaging>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>AEMaaCS Tools</name>
     <description>AEMaaCS Tools</description>
     <modules>
@@ -56,7 +55,7 @@
         <connection>scm:git:git@github.com:yourock-bg/yourock-aem-cloud-tooling.git</connection>
         <developerConnection>scm:git:git@github.com:yourock-bg/yourock-aem-cloud-tooling.git</developerConnection>
         <url>git@github.com:yourock-bg/yourock-aem-cloud-tooling</url>
-        <tag>HEAD</tag>
+        <tag>v1.0.0</tag>
     </scm>
     <licenses>
         <license>
@@ -416,7 +415,7 @@
                                         </goals>
                                     </pluginExecutionFilter>
                                     <action>
-                                        <ignore/>
+                                        <ignore />
                                     </action>
                                 </pluginExecution>
                                 <pluginExecution>
@@ -436,7 +435,7 @@
                                         </goals>
                                     </pluginExecutionFilter>
                                     <action>
-                                        <ignore/>
+                                        <ignore />
                                     </action>
                                 </pluginExecution>
                                 <pluginExecution>
@@ -457,7 +456,7 @@
                                         </goals>
                                     </pluginExecutionFilter>
                                     <action>
-                                        <ignore/>
+                                        <ignore />
                                     </action>
                                 </pluginExecution>
                             </pluginExecutions>
