@@ -1,5 +1,8 @@
 package com.yourockbg.core.contentpublish;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 /**
@@ -26,10 +29,11 @@ public final class EmittableActivationEvent {
      * @param batchSize      number of resource paths included in this batch
      * @param paths          repository paths of the resources included in this batch
      */
-    public EmittableActivationEvent(final String status,
-                                    final int publishedCount,
-                                    final int batchSize,
-                                    final List<String> paths) {
+    @JsonCreator
+    public EmittableActivationEvent(@JsonProperty final String status,
+                                    @JsonProperty final int publishedCount,
+                                    @JsonProperty final int batchSize,
+                                    @JsonProperty final List<String> paths) {
         this.status = status;
         this.publishedCount = publishedCount;
         this.batchSize = batchSize;
@@ -75,11 +79,12 @@ public final class EmittableActivationEvent {
          *                  missing a {@link com.day.cq.replication.ReplicationStatus}
          * @param failed    total number of resources that failed to process
          */
-        public CompletedEvent(final String status,
-                              final String rootPath,
-                              final int published,
-                              final int skipped,
-                              final int failed) {
+        @JsonCreator
+        public CompletedEvent(@JsonProperty final String status,
+                              @JsonProperty final String rootPath,
+                              @JsonProperty final int published,
+                              @JsonProperty final int skipped,
+                              @JsonProperty final int failed) {
             this.status = status;
             this.rootPath = rootPath;
             this.published = published;
@@ -122,7 +127,8 @@ public final class EmittableActivationEvent {
          *
          * @param paths repository paths of the resources skipped during the run
          */
-        public SkippedEvent(final List<String> paths) {
+        @JsonCreator
+        public SkippedEvent(@JsonProperty final List<String> paths) {
             this.paths = paths;
         }
 

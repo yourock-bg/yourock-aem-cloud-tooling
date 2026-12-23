@@ -4,6 +4,7 @@ import com.day.cq.dam.api.Asset;
 import com.day.cq.replication.*;
 import com.day.cq.wcm.api.Page;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yourockbg.core.ResourceResolverProvider;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
@@ -11,7 +12,6 @@ import org.apache.sling.distribution.DistributionRequestType;
 import org.apache.sling.distribution.Distributor;
 import org.apache.sling.distribution.SimpleDistributionRequest;
 import org.apache.sling.resource.filter.ResourceFilterStream;
-import org.apache.sling.resource.filter.ResourcePredicates;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -20,14 +20,14 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
 /**
  * OSGi service for traversing an AEM content subtree, filtering {@code cq:Page}
- * and {@code dam:Asset} resources, and executing batched activation or cache
+ * resources, and executing batched activation or cache
  * invalidation while streaming progress via {@link SseEventEmitter}.
  *
  * <p>Tree activation ({@link #activateTree}) uses AEM's {@link Replicator} with
@@ -45,7 +45,8 @@ public class TreeActivationService {
     private static final String EVENT_SKIPPED = "skipped";
     private static final String EVENT_COMPLETE = "complete";
     private static final int SSE_BATCH_SIZE = 10;
-    private static final String FILTER_EXPR = "[jcr:primaryType] == 'cq:Page' || [jcr:primaryType] == 'dam:Asset'";
+    private static final String FILTER_EXPR = "[jcr:primaryType] == 'cq:Page'";
+    private static final String SUBSERVICE = "yourock-content-service";
     private static final ObjectMapper mapper = new ObjectMapper();
 
     @Reference
@@ -55,11 +56,11 @@ public class TreeActivationService {
     private Replicator replicator;
 
     @Reference
-    private ResourcePredicates resourcePredicates;
+    private ResourceResolverProvider resolverProvider;
 
     /**
      * Traverses the subtree rooted at {@code rootPath}, evaluates each
-     * {@code cq:Page} and {@code dam:Asset} against {@code filters}, and
+     * {@code cq:Page} against {@code filters}, and
      * activates matching resources in batches via {@link Replicator}.
      *
      * <p>A {@code batch-published} {@link EmittableActivationEvent} is emitted
@@ -69,8 +70,6 @@ public class TreeActivationService {
      * {@link EmittableActivationEvent.CompletedEvent} summarizing published,
      * skipped, and failed counts.</p>
      *
-     * @param resolver resource resolver used to adapt to a JCR {@link Session},
-     *                 resolve {@code rootPath}, and perform replication
      * @param rootPath repository path of the root page or folder to activate
      * @param filters  criteria determining which candidate resources are activated
      *                 versus skipped
@@ -85,19 +84,20 @@ public class TreeActivationService {
      * @throws IllegalArgumentException if {@code rootPath} does not exist
      */
     public void activateTree(
-            final ResourceResolver resolver,
             final String rootPath,
             final ActivationFilters filters,
             final SseEventEmitter emitter) throws IOException, InterruptedException, ReplicationException {
         final ActivationState state = new ActivationState();
         state.setDistributionRequestType(DistributionRequestType.ADD);
         final List<String> batchPaths = new ArrayList<>(SSE_BATCH_SIZE);
-        replicateBatch(resolver, rootPath, emitter, batchPaths, state, filters);
+        try (final ResourceResolver resourceResolver = resolverProvider.getResourceResolver(SUBSERVICE)) {
+            replicateBatch(resourceResolver, rootPath, emitter, batchPaths, state, filters);
+        }
     }
 
     /**
      * Traverses the subtree rooted at {@code rootPath} and submits matching
-     * {@code cq:Page} and {@code dam:Asset} resources for dispatcher/publish cache
+     * {@code cq:Page} resources for dispatcher/publish cache
      * invalidation via {@link Distributor} on the {@code "publish"} agent.
      *
      * <p>Only resources that are currently activated and not deactivated
@@ -105,7 +105,6 @@ public class TreeActivationService {
      * {@code onlyModified = false}) are invalidated. Each emitted batch event is
      * followed by a 200 ms pause before continuing.</p>
      *
-     * @param resolver resource resolver used to read resources and execute distribution
      * @param rootPath repository path of the root page or folder to invalidate
      * @param emitter  callback receiving {@code batch-published} and {@code complete}
      *                 SSE events
@@ -119,14 +118,15 @@ public class TreeActivationService {
      *                                  {@link ResourceFilterStream}
      * @throws IllegalArgumentException if {@code rootPath} does not exist
      */
-    public void invalidate(final ResourceResolver resolver,
-                           final String rootPath,
+    public void invalidate(final String rootPath,
                            final SseEventEmitter emitter) throws IOException, InterruptedException, ReplicationException {
         final List<String> batchPaths = new ArrayList<>(SSE_BATCH_SIZE);
         final ActivationState state = new ActivationState();
         state.setDistributionRequestType(DistributionRequestType.INVALIDATE);
         final ActivationFilters filters = new ActivationFilters(true, true, false);
-        replicateBatch(resolver, rootPath, emitter, batchPaths, state, filters);
+        try (final ResourceResolver resourceResolver = resolverProvider.getResourceResolver(SUBSERVICE)) {
+            replicateBatch(resourceResolver, rootPath, emitter, batchPaths, state, filters);
+        }
     }
 
     /**
@@ -154,15 +154,18 @@ public class TreeActivationService {
      * @throws IllegalArgumentException if {@code rootPath} does not exist
      */
     private void replicateBatch(ResourceResolver resolver, String rootPath, SseEventEmitter emitter, List<String> batchPaths, ActivationState state, ActivationFilters filters) throws IOException, InterruptedException, ReplicationException {
-        for (final Resource applicableResource : collectResources(resolver, rootPath)) {
-            if (!shouldActivate(applicableResource, filters)) {
+        final Stream<Resource> resourceStream = getResourceStream(resolver, rootPath);
+        final Iterator<Resource> iterator = resourceStream.iterator();
+        while (iterator.hasNext()) {
+            final Resource resource = iterator.next();
+            if (!shouldActivate(resource, filters)) {
                 state.skippedCount++;
                 if (state.distributionRequestType == DistributionRequestType.ADD) {
-                    state.skippedPaths.add(applicableResource.getPath());
+                    state.skippedPaths.add(resource.getPath());
                 }
                 continue;
             }
-            batchPaths.add(applicableResource.getPath());
+            batchPaths.add(resource.getPath());
             if (batchPaths.size() == SSE_BATCH_SIZE) {
                 replicateBatch(resolver, batchPaths, state, emitter);
             }
@@ -181,21 +184,20 @@ public class TreeActivationService {
     }
 
     /**
-     * Resolves {@code rootPath} and collects all {@code cq:Page} and {@code dam:Asset}
-     * resources in its subtree using {@link ResourceFilterStream}.
+     * Resolves {@code rootPath} and collects all {@code cq:Page} resources in its subtree using {@link ResourceFilterStream}.
      *
      * @param resolver resource resolver used to validate the JCR {@link Session} and
      *                 resolve {@code rootPath}
      * @param rootPath repository path of the root resource whose subtree is traversed
-     * @return unmodifiable list of {@code cq:Page} and {@code dam:Asset} resources
+     * @return unmodifiable list of {@code cq:Page} resources
      * found under {@code rootPath}
      * @throws IllegalStateException    if {@code resolver} cannot be adapted to a {@link Session}
      *                                  or the root resource cannot be adapted to a
      *                                  {@link ResourceFilterStream}
      * @throws IllegalArgumentException if {@code rootPath} does not exist
      */
-    private List<Resource> collectResources(final ResourceResolver resolver,
-                                            final String rootPath) {
+    private Stream<Resource> getResourceStream(final ResourceResolver resolver,
+                                               final String rootPath) {
         final Session session = resolver.adaptTo(Session.class);
         if (session == null) {
             throw new IllegalStateException("Unable to adapt ResourceResolver to JCR Session");
@@ -208,9 +210,9 @@ public class TreeActivationService {
         if (isNull(resourceFilterStream)) {
             throw new IllegalStateException("Unable to adapt root resource to ResourceFilterStream.");
         }
-        return resourceFilterStream.stream()
-                .filter(resourcePredicates.parse(FILTER_EXPR))
-                .collect(Collectors.toUnmodifiableList());
+        resourceFilterStream.setBranchSelector(FILTER_EXPR);
+        resourceFilterStream.setChildSelector(FILTER_EXPR);
+        return resourceFilterStream.stream();
     }
 
     /**
@@ -263,7 +265,7 @@ public class TreeActivationService {
      * {@code false} immediately if the resource cannot be adapted to a
      * {@link ReplicationStatus}.
      *
-     * @param resource candidate {@code cq:Page} or {@code dam:Asset} resource to evaluate
+     * @param resource candidate {@code cq:Page} resource to evaluate
      * @param filters  filter flags controlling activation eligibility
      * @return {@code true} if {@code resource} adapts to a {@link ReplicationStatus}
      * and satisfies all active filter criteria; {@code false} otherwise
@@ -353,7 +355,7 @@ public class TreeActivationService {
         final List<String> skippedPaths = new ArrayList<>();
         DistributionRequestType distributionRequestType;
 
-        private void setDistributionRequestType(DistributionRequestType distributionRequestType) {
+        private void setDistributionRequestType(final DistributionRequestType distributionRequestType) {
             this.distributionRequestType = distributionRequestType;
         }
     }
