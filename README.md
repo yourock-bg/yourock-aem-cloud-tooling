@@ -1,7 +1,7 @@
 # YouRock AEMaaCS Tooling
 
-[![Maven Central](https://shields.io)](https://central.sonatype.com/artifact/com.yourock-bg/yourock-aem-cloud-tooling.all)
-[![GitHub Release](https://shields.io)](https://github.com/yourock-bg/yourock-aem-cloud-tooling/releases)
+[![Maven Central](https://img.shields.io/maven-central/v/com.yourock-bg/yourock-aem-cloud-tooling.all)](https://central.sonatype.com/artifact/com.yourock-bg/yourock-aem-cloud-tooling.all)
+[![GitHub Release](https://img.shields.io/github/v/release/yourock-bg/yourock-aem-cloud-tooling)](https://github.com/yourock-bg/yourock-aem-cloud-tooling/releases)
 
 This project provides helpful administrative tools for Adobe Experience Manager as a Cloud Service (AEMaaCS).
 
