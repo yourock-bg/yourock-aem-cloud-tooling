@@ -23,10 +23,8 @@
     <version>1.0.0-SNAPSHOT</version>
   </parent>
 
-    <groupId>com.adobe.cq.cloud</groupId>
-    <version>0.0.1-SNAPSHOT</version>
-    <artifactId>com.adobe.cq.cloud.testing.ui.cypress.tests</artifactId>
-    <name>com.adobe.cq.cloud.testing.ui.cypress - UI Tests</name>
+    <artifactId>yourock-aem-cloud-tooling.ui.cypress.tests</artifactId>
+    <name>UI Tests</name>
     <packaging>pom</packaging>
     <description>Cypress UI tests</description>
 
