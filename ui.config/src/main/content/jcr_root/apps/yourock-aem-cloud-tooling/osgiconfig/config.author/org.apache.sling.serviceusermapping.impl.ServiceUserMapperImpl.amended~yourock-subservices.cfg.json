@@ -1,0 +1,5 @@
+{
+  "user.mapping": [
+    "yourock-aem-cloud-tooling.core:yourock-content-service=[yourock-content-service-user]"
+  ]
+}
