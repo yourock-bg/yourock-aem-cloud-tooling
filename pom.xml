@@ -18,7 +18,7 @@
     <groupId>com.yourock-bg</groupId>
     <artifactId>yourock-aem-cloud-tooling</artifactId>
     <packaging>pom</packaging>
-    <version>1.0.1-SNAPSHOT</version>
+    <version>1.1.0</version>
     <name>AEMaaCS Tools</name>
     <description>AEMaaCS Tools</description>
     <modules>
@@ -55,7 +55,7 @@
         <connection>scm:git:git@github.com:yourock-bg/yourock-aem-cloud-tooling.git</connection>
         <developerConnection>scm:git:git@github.com:yourock-bg/yourock-aem-cloud-tooling.git</developerConnection>
         <url>git@github.com:yourock-bg/yourock-aem-cloud-tooling</url>
-        <tag>HEAD</tag>
+        <tag>v1.1.0</tag>
     </scm>
     <licenses>
         <license>
