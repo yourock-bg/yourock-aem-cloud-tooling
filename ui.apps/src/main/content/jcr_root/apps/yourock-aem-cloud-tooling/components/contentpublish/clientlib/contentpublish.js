@@ -4,7 +4,7 @@
     const FORM_SELECTOR = '#content-publish-form';
     const OUTPUT_SELECTOR = '#sse-events-output';
     const ACTION_SELECT_SELECTOR = 'coral-select[name="action"]';
-    const FILTER_CHECKBOX_NAMES = ['onlyActivated', 'ignoreDeactivated', 'onlyModified'];
+    const FILTER_CHECKBOX_NAMES = ['onlyActivated', 'ignoreDeactivated', 'onlyModified', 'dryRun'];
     const ACTION_INVALIDATE = 'invalidate';
     const DEFAULT_SERVLET_PATH = '/bin/tree/replication';
 

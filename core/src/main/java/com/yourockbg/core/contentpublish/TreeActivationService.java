@@ -68,11 +68,14 @@ public class TreeActivationService {
      * {@link EmittableActivationEvent.SkippedEvent} containing the skipped paths is
      * emitted once replication finishes, followed by a terminal {@code complete}
      * {@link EmittableActivationEvent.CompletedEvent} summarizing published,
-     * skipped, and failed counts.</p>
+     * skipped, and failed counts. When {@code dryRun} is {@code true},
+     * {@link Replicator#replicate} is skipped while all SSE events are still emitted.</p>
      *
      * @param rootPath repository path of the root page or folder to activate
      * @param filters  criteria determining which candidate resources are activated
      *                 versus skipped
+     * @param dryRun   when {@code true}, simulates activation and emits SSE progress
+     *                 events without invoking {@link Replicator}
      * @param emitter  callback receiving {@code batch-published}, {@code skipped},
      *                 and {@code complete} SSE events
      * @throws IOException              if JSON serialization or emitting an SSE event fails
@@ -86,12 +89,13 @@ public class TreeActivationService {
     public void activateTree(
             final String rootPath,
             final ActivationFilters filters,
+            final boolean dryRun,
             final SseEventEmitter emitter) throws IOException, InterruptedException, ReplicationException {
         final ActivationState state = new ActivationState();
         state.setDistributionRequestType(DistributionRequestType.ADD);
         final List<String> batchPaths = new ArrayList<>(SSE_BATCH_SIZE);
         try (final ResourceResolver resourceResolver = resolverProvider.getResourceResolver(SUBSERVICE)) {
-            replicateBatch(resourceResolver, rootPath, emitter, batchPaths, state, filters);
+            replicateBatch(resourceResolver, rootPath, emitter, batchPaths, state, filters, dryRun);
         }
     }
 
@@ -125,7 +129,7 @@ public class TreeActivationService {
         state.setDistributionRequestType(DistributionRequestType.INVALIDATE);
         final ActivationFilters filters = new ActivationFilters(true, true, false);
         try (final ResourceResolver resourceResolver = resolverProvider.getResourceResolver(SUBSERVICE)) {
-            replicateBatch(resourceResolver, rootPath, emitter, batchPaths, state, filters);
+            replicateBatch(resourceResolver, rootPath, emitter, batchPaths, state, filters, false);
         }
     }
 
@@ -145,6 +149,8 @@ public class TreeActivationService {
      *                   distribution request type
      * @param filters    criteria determining which candidate resources are processed
      *                   versus skipped
+     * @param dryRun     when {@code true}, skips {@link Replicator} and {@link Distributor}
+     *                   calls while still updating counts and emitting SSE events
      * @throws IOException              if JSON serialization or emitting an SSE event fails
      * @throws InterruptedException     if the thread is interrupted while waiting after a batch
      * @throws ReplicationException     if {@link Replicator#replicate} fails for a batch
@@ -153,7 +159,7 @@ public class TreeActivationService {
      *                                  {@link ResourceFilterStream}
      * @throws IllegalArgumentException if {@code rootPath} does not exist
      */
-    private void replicateBatch(ResourceResolver resolver, String rootPath, SseEventEmitter emitter, List<String> batchPaths, ActivationState state, ActivationFilters filters) throws IOException, InterruptedException, ReplicationException {
+    private void replicateBatch(ResourceResolver resolver, String rootPath, SseEventEmitter emitter, List<String> batchPaths, ActivationState state, ActivationFilters filters, boolean dryRun) throws IOException, InterruptedException, ReplicationException {
         final Stream<Resource> resourceStream = getResourceStream(resolver, rootPath);
         final Iterator<Resource> iterator = resourceStream.iterator();
         while (iterator.hasNext()) {
@@ -167,11 +173,11 @@ public class TreeActivationService {
             }
             batchPaths.add(resource.getPath());
             if (batchPaths.size() == SSE_BATCH_SIZE) {
-                replicateBatch(resolver, batchPaths, state, emitter);
+                replicateBatch(resolver, batchPaths, state, emitter, dryRun);
             }
         }
         if (!batchPaths.isEmpty()) {
-            replicateBatch(resolver, batchPaths, state, emitter);
+            replicateBatch(resolver, batchPaths, state, emitter, dryRun);
         }
         if (state.distributionRequestType == DistributionRequestType.ADD && CollectionUtils.isNotEmpty(state.skippedPaths)) {
             final var skippedEvent = new EmittableActivationEvent.SkippedEvent(List.copyOf(state.skippedPaths));
@@ -227,6 +233,9 @@ public class TreeActivationService {
      * @param state            mutable per-invocation state supplying the distribution
      *                         mode and tracking the published count
      * @param emitter          callback receiving the {@code batch-published} SSE event
+     * @param dryRun           when {@code true}, skips {@link Replicator#replicate} and
+     *                         {@link Distributor#distribute} while still updating
+     *                         {@code state.publishedCount} and emitting the batch event
      * @throws IOException          if JSON serialization or emitting the SSE event fails
      * @throws InterruptedException if the thread is interrupted during the post-batch delay
      * @throws ReplicationException if {@link Replicator#replicate} fails while
@@ -235,14 +244,17 @@ public class TreeActivationService {
     private void replicateBatch(final ResourceResolver resourceResolver,
                                 final List<String> batchPaths,
                                 final ActivationState state,
-                                final SseEventEmitter emitter) throws IOException, InterruptedException, ReplicationException {
+                                final SseEventEmitter emitter,
+                                boolean dryRun) throws IOException, InterruptedException, ReplicationException {
         try {
             switch (state.distributionRequestType) {
                 case ADD:
-                    replicator.replicate(resourceResolver.adaptTo(Session.class),
-                            ReplicationActionType.ACTIVATE,
-                            batchPaths.toArray(String[]::new),
-                            new ReplicationOptions());
+                    if (!dryRun) {
+                        replicator.replicate(resourceResolver.adaptTo(Session.class),
+                                ReplicationActionType.ACTIVATE,
+                                batchPaths.toArray(String[]::new),
+                                new ReplicationOptions());
+                    }
                     state.publishedCount += batchPaths.size();
                     emitBatchEvent(emitter, state.publishedCount, batchPaths, -1);
                     break;
