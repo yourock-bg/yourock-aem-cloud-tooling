@@ -20,4 +20,5 @@ A cloud-ready version of the AEM on-prem Tree Activation tool for Adobe Experien
    * **Replication Type:** Choose one of the following options:
      * **Activate** — publishes the matching pages to the publish instance. You can optionally narrow the scope using **Only Activated**, **Only Modified**, and **Ignore Deactivated**.
      * **Invalidate** — flushes the Dispatcher cache for activated pages under the selected path.
+   * **Dry Run ?:** When checked, simulates the selected operation and streams the matching pages in the live output without actually activating or invalidating them.
 3. Click **Run** to execute the operation and view live replication events in the output panel below.
