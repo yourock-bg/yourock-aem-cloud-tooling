@@ -32,6 +32,8 @@ import static java.util.Objects.isNull;
  *       {@code "invalidate"} to invalidate activated resources on {@code publish}.</li>
  *   <li>{@code onlyActivated}, {@code ignoreDeactivated}, {@code onlyModified} —
  *       optional boolean filter parameters used when {@code action} is {@code "add"}.</li>
+ *   <li>{@code dryRun} — optional boolean parameter; when {@code true}, simulates
+ *       the operation and emits SSE events without invoking replication.</li>
  * </ul>
  *
  * <p>Missing {@code targetPage} or an empty {@code action} returns HTTP {@code 400}.
@@ -82,6 +84,7 @@ public class TreeActivationSseServlet extends SlingAllMethodsServlet {
             response.sendError(SlingHttpServletResponse.SC_BAD_REQUEST, "Unsupported action: " + target.getAction());
             return;
         }
+        final boolean dryRun = Boolean.parseBoolean(request.getParameter("dryRun"));
         response.setContentType("text/event-stream");
         response.setCharacterEncoding("UTF-8");
         response.setHeader("Cache-Control", "no-cache");
@@ -96,6 +99,7 @@ public class TreeActivationSseServlet extends SlingAllMethodsServlet {
                     treeActivationService.activateTree(
                             pagePath,
                             filters,
+                            dryRun,
                             (eventName, jsonData) -> {
                                 writer.write("event: " + eventName + "\n");
                                 writer.write("data: " + jsonData + "\n\n");

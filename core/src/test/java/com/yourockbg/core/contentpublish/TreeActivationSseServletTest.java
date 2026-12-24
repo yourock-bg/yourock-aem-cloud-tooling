@@ -85,13 +85,14 @@ class TreeActivationSseServletTest {
         ));
 
         doAnswer(invocation -> {
-            SseEventEmitter emitter = invocation.getArgument(2);
+            SseEventEmitter emitter = invocation.getArgument(3);
             emitter.emit("batch-published", "{\"publishedCount\":1}");
             emitter.emit("complete", "{\"status\":\"complete\"}");
             return null;
         }).when(treeActivationService).activateTree(
                 eq("/content/site/en"),
                 any(ActivationFilters.class),
+                eq(false),
                 any(SseEventEmitter.class)
         );
 
@@ -108,6 +109,7 @@ class TreeActivationSseServletTest {
         verify(treeActivationService).activateTree(
                 eq("/content/site/en"),
                 filtersCaptor.capture(),
+                eq(false),
                 any(SseEventEmitter.class)
         );
 
@@ -177,6 +179,7 @@ class TreeActivationSseServletTest {
         doThrow(new InterruptedException("interrupted")).when(treeActivationService).activateTree(
                 eq("/content/site/en"),
                 any(ActivationFilters.class),
+                eq(false),
                 any(SseEventEmitter.class)
         );
 
@@ -208,5 +211,24 @@ class TreeActivationSseServletTest {
 
         assertEquals(SlingHttpServletResponse.SC_INTERNAL_SERVER_ERROR, context.response().getStatus());
         assertEquals("event: error\n", context.response().getOutputAsString());
+    }
+
+    @Test
+    void doPost_passes_dryRun_true_for_add_and_invalidate()
+            throws IOException, InterruptedException, ReplicationException {
+        context.request().setParameterMap(Map.of(
+                "targetPage", "/content/site/en",
+                "action", "add",
+                "dryRun", "true"
+        ));
+
+        servlet.doPost(context.request(), context.response());
+
+        verify(treeActivationService).activateTree(
+                eq("/content/site/en"),
+                any(ActivationFilters.class),
+                eq(true),
+                any(SseEventEmitter.class)
+        );
     }
 }

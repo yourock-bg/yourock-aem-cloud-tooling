@@ -87,7 +87,7 @@ class TreeActivationServiceTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> service.activateTree(ROOT_PATH, filters, (event, data) -> { })
+                () -> service.activateTree(ROOT_PATH, filters, false, (event, data) -> { })
         );
         verifyNoInteractions(replicator);
     }
@@ -101,7 +101,7 @@ class TreeActivationServiceTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> service.activateTree("/content/missing", filters, (event, data) -> { })
+                () -> service.activateTree("/content/missing", filters, false, (event, data) -> { })
         );
         verifyNoInteractions(replicator);
     }
@@ -116,7 +116,7 @@ class TreeActivationServiceTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> service.activateTree(ROOT_PATH, filters, (event, data) -> { })
+                () -> service.activateTree(ROOT_PATH, filters, false, (event, data) -> { })
         );
         verifyNoInteractions(replicator);
     }
@@ -149,6 +149,7 @@ class TreeActivationServiceTest {
         service.activateTree(
                 ROOT_PATH,
                 new ActivationFilters(false, false, false),
+                false,
                 (eventName, jsonData) -> {
                     emittedEvents.add(eventName);
                     emittedPayloads.add(MAPPER.readTree(jsonData));
@@ -216,6 +217,7 @@ class TreeActivationServiceTest {
         service.activateTree(
                 ROOT_PATH,
                 new ActivationFilters(true, true, true),
+                false,
                 (eventName, jsonData) -> {
                     emittedEvents.add(eventName);
                     emittedPayloads.add(MAPPER.readTree(jsonData));
@@ -273,6 +275,37 @@ class TreeActivationServiceTest {
         assertEquals(1, emittedPayloads.get(1).get("published").asInt());
         assertEquals(1, emittedPayloads.get(1).get("skipped").asInt());
         verifyNoInteractions(replicator);
+    }
+
+    @Test
+    void activateTree_does_not_replicate_when_dryRun_is_true()
+            throws IOException, InterruptedException, ReplicationException {
+        String pagePath = ROOT_PATH + "/page-1";
+        Resource pageResource = context.create().page(pagePath).adaptTo(Resource.class);
+
+        ResourceResolver resolver = nonClosingResolver();
+        registerFilterStream(List.of(pageResource));
+        registerReplicationStatuses(Map.of(pagePath, mockStatus(true, false, Calendar.getInstance())));
+        when(resolverProvider.getResourceResolver(SUBSERVICE)).thenReturn(resolver);
+
+        List<String> emittedEvents = new ArrayList<>();
+        List<JsonNode> emittedPayloads = new ArrayList<>();
+
+        service.activateTree(
+                ROOT_PATH,
+                new ActivationFilters(false, false, false),
+                true,
+                (eventName, jsonData) -> {
+                    emittedEvents.add(eventName);
+                    emittedPayloads.add(MAPPER.readTree(jsonData));
+                }
+        );
+
+        verifyNoInteractions(replicator, distributor);
+        assertEquals(List.of("batch-published", "complete"), emittedEvents);
+        assertEquals(1, emittedPayloads.get(0).get("publishedCount").asInt());
+        assertEquals(1, emittedPayloads.get(1).get("published").asInt());
+        assertEquals(0, emittedPayloads.get(1).get("skipped").asInt());
     }
 
     private void registerFilterStream(List<Resource> resources) {

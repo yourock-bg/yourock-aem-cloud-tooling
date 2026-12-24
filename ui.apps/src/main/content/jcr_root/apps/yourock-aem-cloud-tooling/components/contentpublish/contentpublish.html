@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <head>
     <sly data-sly-use.clientLib="/libs/granite/sightly/templates/clientlib.html"/>
-    <link rel="Shortcut Icon" href="https://cdn.experience.adobe.net/assets/AdobeExperienceCloud.bfdb429e.svg" sizes="any" type="image/svg+xml">
+    <link rel="Shortcut Icon" href="https://cdn.experience.adobe.net/assets/AdobeExperienceCloud.bfdb429e.svg"
+          sizes="any" type="image/svg+xml">
     <title>Content Publish</title>
 </head>
 <body class="coral--light foundation-layout-util-maximized-alt">
@@ -43,7 +44,8 @@
 
                 <div class="foundation-field-edit coral-Form-fieldwrapper coral-Form-fieldwrapper--singleline">
                     <label id="label-replication-type" class="coral-Form-fieldlabel">Replication Type</label>
-                    <coral-select required class="coral-Form-field" placeholder="Select one" name="action" labelledby="label-replication-type">
+                    <coral-select required class="coral-Form-field" placeholder="Select one" name="action"
+                                  labelledby="label-replication-type">
                         <coral-select-item value="add">Activate</coral-select-item>
                         <coral-select-item value="invalidate">Invalidate</coral-select-item>
                     </coral-select>
@@ -70,6 +72,27 @@
                     </coral-checkbox>
                 </div>
             </section>
+            <div class="foundation-field-edit coral-Form-fieldwrapper coral-Form-fieldwrapper--singleline">
+                <coral-checkbox data-allowBulkEdit="true" name="dryRun" value="true"
+                                uncheckedValue="false"
+                                class="coral-Form-field">
+                    <coral-checkbox-label>Dry Run ?</coral-checkbox-label>
+                </coral-checkbox>
+                <coral-icon id="dryrun-info"
+                            class="coral-Form-fieldinfo"
+                            icon="infoCircle"
+                            size="S"
+                            tabindex="0"
+                            aria-label="Dry Run info"></coral-icon>
+                <coral-tooltip target="#dryrun-info"
+                               variant="info"
+                               placement="right"
+                               interaction="on">
+                    <coral-tooltip-content>
+                        Simulates the operation and reports matching resources without activating or invalidating them.
+                    </coral-tooltip-content>
+                </coral-tooltip>
+            </div>
             <div class="foundation-field-edit coral-Form-fieldwrapper coral-Form-fieldwrapper--singleline">
                 <button is="coral-button"
                         id="activateTreeBtn"
