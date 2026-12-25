@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+          xmlns:granite="http://www.adobe.com/jcr/granite/1.0"
+          xmlns:cq="http://www.day.com/jcr/cq/1.0"
+          xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+          jcr:primaryType="cq:Page">
+    <jcr:content jcr:primaryType="nt:unstructured"
+                 jcr:title="CDN Cache Flush"
+                 sling:vanityPath="/cdn-flush"
+                 sling:resourceType="granite/ui/components/shell/page">
+        <head jcr:primaryType="nt:unstructured">
+            <clientlibs jcr:primaryType="nt:unstructured"
+                        sling:resourceType="granite/ui/components/coral/foundation/includeclientlibs"
+                        categories="[coralui3,granite.ui.coral.foundation]"/>
+        </head>
+        <title jcr:primaryType="nt:unstructured"
+               jcr:title="Environment Configuration"
+               sling:resourceType="granite/ui/components/shell/title"/>
+        <content jcr:primaryType="nt:unstructured"
+                 sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns"
+                 margin="{Boolean}true">
+            <items jcr:primaryType="nt:unstructured">
+                <column jcr:primaryType="nt:unstructured"
+                        sling:resourceType="granite/ui/components/coral/foundation/container">
+                    <items jcr:primaryType="nt:unstructured">
+                        <form jcr:primaryType="nt:unstructured"
+                              sling:resourceType="granite/ui/components/coral/foundation/form"
+                              action="/bin/cdn/cache/flush"
+                              method="post"
+                              foundationForm="{Boolean}true"
+                              style="vertical"
+                              granite:id="cdn-cache-flush-form">
+                            <items jcr:primaryType="nt:unstructured">
+                                <host jcr:primaryType="nt:unstructured"
+                                      sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                      fieldLabel="Host"
+                                      emptyText="https://your-domain.com"
+                                      fieldDescription="Enter the target host URL or IP. Concrete path can be flushed as well."
+                                      name="host"
+                                      required="{Boolean}true"/>
+                                <purgeKey jcr:primaryType="nt:unstructured"
+                                          sling:resourceType="granite/ui/components/coral/foundation/form/select"
+                                          fieldLabel="Environment Purge Key"
+                                          name="purgeKey"
+                                          required="{Boolean}true"
+                                          emptyOption="{Boolean}false">
+                                    <datasource jcr:primaryType="nt:unstructured"
+                                                sling:resourceType="cdn/purge/keys"/>
+                                </purgeKey>
+                                <purgeType jcr:primaryType="nt:unstructured"
+                                           sling:resourceType="granite/ui/components/coral/foundation/form/select"
+                                           fieldLabel="Purge Type"
+                                           fieldDescription="'Hard (default)' - Removes the cached resource immediately. Avoid it as it increases the traffic to the origin server. 'Soft' - Marks the cached resource as stale and fetches the latest version from the origin server. 'All' - Removes all the cached resources from the CDN cache."
+                                           name="purgeType">
+                                    <items jcr:primaryType="nt:unstructured">
+                                        <hard jcr:primaryType="nt:unstructured"
+                                              value="hard"
+                                              text="Hard"
+                                              selected="{Boolean}true"/>
+                                        <soft jcr:primaryType="nt:unstructured"
+                                              value="soft"
+                                              text="Soft"/>
+                                        <all jcr:primaryType="nt:unstructured"
+                                             value="all"
+                                             text="All"/>
+                                    </items>
+                                </purgeType>
+                                <surrogateKey jcr:primaryType="nt:unstructured"
+                                              sling:resourceType="granite/ui/components/coral/foundation/form/textarea"
+                                              fieldLabel="Surrogate Key(s)"
+                                              emptyText="company-assets,company-en-us,..."
+                                              fieldDescription="Specifies the surrogate key(s) (separated by comma) of the resource groups to purge."
+                                              name="surrogateKey"/>
+                                <submitButton jcr:primaryType="nt:unstructured"
+                                              sling:resourceType="granite/ui/components/coral/foundation/button"
+                                              text="Submit"
+                                              type="submit"
+                                              variant="primary"/>
+                                <successresponse jcr:primaryType="nt:unstructured"
+                                                 jcr:title="Cache Flushed"
+                                                 text="Successfully flushed CDN Cache"
+                                                 open="/bin/redirect?path=https://yourock-bg.com"
+                                                 sling:resourceType="granite/ui/components/coral/foundation/form/responses/openprompt"/>
+                            </items>
+                        </form>
+                    </items>
+                </column>
+            </items>
+        </content>
+    </jcr:content>
+</jcr:root>
