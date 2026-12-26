@@ -8,11 +8,12 @@
     <jcr:content jcr:primaryType="nt:unstructured"
                  jcr:title="CDN Cache Flush"
                  sling:vanityPath="/cdn-flush"
+                 sling:vanityOrder="{Long}347"
                  sling:resourceType="granite/ui/components/shell/page">
         <head jcr:primaryType="nt:unstructured">
             <clientlibs jcr:primaryType="nt:unstructured"
                         sling:resourceType="granite/ui/components/coral/foundation/includeclientlibs"
-                        categories="[coralui3,granite.ui.coral.foundation]"/>
+                        categories="[coralui3,granite.ui.coral.foundation,yourock.form.successresponse.openprompt]"/>
         </head>
         <title jcr:primaryType="nt:unstructured"
                jcr:title="Environment Configuration"
@@ -91,8 +92,8 @@
                                 <successresponse jcr:primaryType="nt:unstructured"
                                                  jcr:title="Cache Flushed"
                                                  text="Successfully flushed CDN Cache"
-                                                 open="/bin/redirect?path=https://yourock-bg.com"
-                                                 sling:resourceType="granite/ui/components/coral/foundation/form/responses/openprompt"/>
+                                                 targetBlank="{Boolean}true"
+                                                 sling:resourceType="yourock-aem-cloud-tooling/components/openprompt"/>
                             </items>
                         </form>
                     </items>
