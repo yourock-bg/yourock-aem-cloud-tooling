@@ -47,17 +47,17 @@ public class CdnPurgeKeyService {
     }
 
     @Activate
-    public CdnPurgeKeyService(CdnPurgeKeyConfig config) {
+    public CdnPurgeKeyService(final CdnPurgeKeyConfig config) {
         final String environment = config.environment();
-        final String s = config.purgeKey();
-        if (StringUtils.isAnyBlank(environment, s)) {
+        final String purgedKey = config.purgeKey();
+        if (StringUtils.isAnyBlank(environment, purgedKey)) {
             log.warn("Properties [environment] and [purgeKey] can't be null or empty");
             throw new IllegalStateException("Properties [environment] and [purgeKey] can't be null or empty.");
         }
-        env = environment;
-        purgeKey = s;
+        this.env = environment;
+        this.purgeKey = purgedKey;
         if (log.isDebugEnabled()) {
-            log.debug("Successfully activated CDN Purge Key Configuration.");
+            log.debug("Successfully activated CDN Purge Key Configuration for env: {}", environment);
         }
     }
 
