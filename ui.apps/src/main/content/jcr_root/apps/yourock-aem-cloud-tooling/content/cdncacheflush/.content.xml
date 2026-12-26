@@ -72,6 +72,17 @@
                                               emptyText="company-assets,company-en-us,..."
                                               fieldDescription="Specifies the surrogate key(s) (separated by comma) of the resource groups to purge."
                                               name="surrogateKey"/>
+                                <extraHeaders
+                                        jcr:primaryType="nt:unstructured"
+                                        sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
+                                        fieldDescription="Extra headers to be added to purge request, e.g 'Authorization'. The pattern follows - &lt;header_name&gt;:&lt;header_value&gt;"
+                                        fieldLabel="Extra Request Headers">
+                                    <field
+                                            jcr:primaryType="nt:unstructured"
+                                            sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                            fieldDescription="&lt;header_name&gt;:&lt;header_value&gt;"
+                                            name="extraHeaders"/>
+                                </extraHeaders>
                                 <submitButton jcr:primaryType="nt:unstructured"
                                               sling:resourceType="granite/ui/components/coral/foundation/button"
                                               text="Submit"

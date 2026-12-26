@@ -1,6 +1,7 @@
 package com.yourockbg.core.cdn;
 
 import com.yourockbg.core.HttpClientProvider;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpUriRequest;
@@ -94,6 +95,10 @@ public class PurgeCacheFormHandler extends SlingAllMethodsServlet {
                 .addHeader("X-AEM-Purge", purgeCacheParams.getPurgeType().getValue());
         if (StringUtils.isNotBlank(purgeCacheParams.getSurrogateKey())) {
             requestBuilder.addHeader("Surrogate-Key", purgeCacheParams.getSurrogateKey());
+        }
+        if (MapUtils.isNotEmpty(purgeCacheParams.getExtraHeaders())) {
+            purgeCacheParams.getExtraHeaders()
+                    .forEach(requestBuilder::addHeader);
         }
         return requestBuilder.build();
     }
