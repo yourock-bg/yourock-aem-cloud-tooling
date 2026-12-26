@@ -51,6 +51,20 @@ All tools provided by this project can be found in AEM by navigating to **Tools*
 
 Download `yourock-aem-cloud-tooling.all-1.0.0.zip` directly from the [GitHub Releases](https://github.com/yourock-bg/yourock-aem-cloud-tooling/releases) page and upload/install it via **CRX Package Manager** (`/crx/packmgr`).
 
+## Logging
+
+To enable logging for the core bundle (`com.yourockbg.core`), add an OSGi logger configuration such as `org.apache.sling.commons.log.LogManager.factory.config~yourock-aemaacs-tools.cfg.json` to your project's `ui.config` module (e.g. under `/apps/<your-project>/osgiconfig/config`). For more insights when troubleshooting, use the `DEBUG` log level:
+
+```json
+{
+  "org.apache.sling.commons.log.names": [
+    "com.yourockbg.core"
+  ],
+  "org.apache.sling.commons.log.level": "$[env:LOG_LEVEL;default=DEBUG]",
+  "org.apache.sling.commons.log.file": "logs/error.log"
+}
+```
+
 ## How to Build
 
 To build all modules, run in the project root directory with Maven 3:
