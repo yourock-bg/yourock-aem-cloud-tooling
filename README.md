@@ -19,6 +19,7 @@ All tools provided by this project can be found in AEM by navigating to **Tools*
 ## Available Tools
 
 * [Tree Activation](docs/treeactivation.md) — A cloud-ready version of the AEM on-prem Tree Activation tool for publishing `cq:Page` subtrees or invalidating Dispatcher cache.
+* [CDN Invalidation](docs/cdninvalidation.md) — Flush AEMaaCS CDN cache using environment-specific purge keys, purge types (`Hard`, `Soft`, `All`), surrogate keys, and custom headers.
 
 ## Installation
 
