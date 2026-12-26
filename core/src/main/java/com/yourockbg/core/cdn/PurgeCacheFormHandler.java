@@ -2,6 +2,7 @@ package com.yourockbg.core.cdn;
 
 import com.yourockbg.core.HttpClientProvider;
 import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpUriRequest;
@@ -27,6 +28,8 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+
+import static java.util.Objects.nonNull;
 
 /**
  * Sling servlet handling CDN cache purge form submissions at {@link #PATH}.
@@ -89,12 +92,13 @@ public class PurgeCacheFormHandler extends SlingAllMethodsServlet {
             return;
         }
         CloseableHttpClient httpClient = httpClientProvider.getHttpClient();
+        CloseableHttpResponse purgeResponse = null;
         try {
             final HttpUriRequest purgeRequest = buildRequest(purgeCacheParams);
             if (log.isDebugEnabled()) {
                 log.debug("Executing purge request: {}", purgeRequest);
             }
-            final CloseableHttpResponse purgeResponse = httpClient.execute(purgeRequest);
+            purgeResponse = httpClient.execute(purgeRequest);
             if (purgeResponse.getStatusLine().getStatusCode() != HttpServletResponse.SC_OK) {
                 response.setStatus(purgeResponse.getStatusLine().getStatusCode());
                 final String responseBody = EntityUtils.toString(purgeResponse.getEntity(), StandardCharsets.UTF_8);
@@ -108,6 +112,10 @@ public class PurgeCacheFormHandler extends SlingAllMethodsServlet {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("Error occurred while purging cache.");
         } finally {
+            if (nonNull(purgeResponse)) {
+                EntityUtils.consumeQuietly(purgeResponse.getEntity());
+                IOUtils.closeQuietly(purgeResponse);
+            }
             response.getWriter().flush();
         }
     }
