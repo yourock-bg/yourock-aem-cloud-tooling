@@ -18,7 +18,7 @@ public class HttpClientProvider {
     @Activate
     public HttpClientProvider() {
         final PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
-        connectionManager.setMaxTotal(10);
+        connectionManager.setMaxTotal(20);
         connectionManager.setDefaultMaxPerRoute(3);
         final RequestConfig requestConfig = RequestConfig.custom()
                 .setConnectionRequestTimeout(10000)
@@ -27,7 +27,7 @@ public class HttpClientProvider {
                 .build();
         final var builder = HttpClientBuilder.create()
                 .setDefaultRequestConfig(requestConfig)
-                .setConnectionTimeToLive(300, TimeUnit.SECONDS)
+                .setConnectionTimeToLive(60, TimeUnit.SECONDS)
                 .setConnectionManager(connectionManager);
         builder.disableCookieManagement();
         this.httpClient = builder.build();
