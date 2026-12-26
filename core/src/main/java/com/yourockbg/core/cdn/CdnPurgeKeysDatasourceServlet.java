@@ -18,13 +18,10 @@ import org.apache.sling.servlets.annotations.SlingServletResourceTypes;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.servlet.Servlet;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +35,6 @@ import java.util.Map;
         immediate = true
 )
 public class CdnPurgeKeysDatasourceServlet extends SlingSafeMethodsServlet {
-    private static final Logger log = LoggerFactory.getLogger(CdnPurgeKeysDatasourceServlet.class);
     private static final String PN_TEXT = "text";
     private static final String PN_VALUE = "value";
 
@@ -62,11 +58,9 @@ public class CdnPurgeKeysDatasourceServlet extends SlingSafeMethodsServlet {
         }
         final List<Resource> optionList = new ArrayList<>();
         for (final Map.Entry<String, String> entry : availablePurgeKeys.entrySet()) {
-            final ValueMap vm = new ValueMapDecorator(new HashMap<>());
             final String key = entry.getKey();
             final String value = entry.getValue();
-            vm.put(PN_TEXT, key);
-            vm.put(PN_VALUE, value);
+            final ValueMap vm = new ValueMapDecorator(Map.of(PN_TEXT, key, PN_VALUE, value));
             optionList.add(new ValueMapResource(request.getResourceResolver(), new ResourceMetadata(), JcrConstants.NT_UNSTRUCTURED, vm));
         }
         request.setAttribute(DataSource.class.getName(), new SimpleDataSource(optionList.iterator()));
