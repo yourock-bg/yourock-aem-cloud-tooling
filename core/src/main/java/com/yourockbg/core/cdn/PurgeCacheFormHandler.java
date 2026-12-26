@@ -51,9 +51,13 @@ public class PurgeCacheFormHandler extends SlingAllMethodsServlet {
     @Override
     protected void doPost(SlingHttpServletRequest request, SlingHttpServletResponse response) throws ServletException, IOException {
         final PurgeCacheParams purgeCacheParams = PurgeCacheParams.from(request);
+        if (log.isDebugEnabled()) {
+            log.debug("Received purge request with params: {}", purgeCacheParams);
+        }
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MimeTypes.PLAIN_TEXT);
         if (!purgeCacheParams.isValid()) {
+            log.error("Invalid purge request received: {}", purgeCacheParams);
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             response.getWriter().write("Environment Purge Key and Host are required");
             response.getWriter().flush();
@@ -69,7 +73,7 @@ public class PurgeCacheFormHandler extends SlingAllMethodsServlet {
             if (purgeResponse.getStatusLine().getStatusCode() != HttpServletResponse.SC_OK) {
                 response.setStatus(purgeResponse.getStatusLine().getStatusCode());
                 final String responseBody = EntityUtils.toString(purgeResponse.getEntity(), StandardCharsets.UTF_8);
-                log.warn("Purge request failed with status code {}, and body - {}", purgeResponse.getStatusLine().getStatusCode(), responseBody);
+                log.error("Purge request failed with status code {}, and body - {}", purgeResponse.getStatusLine().getStatusCode(), responseBody);
                 response.getWriter().write(responseBody);
                 return;
             }
