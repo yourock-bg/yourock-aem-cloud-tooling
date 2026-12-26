@@ -26,6 +26,12 @@ import java.util.List;
 import java.util.Map;
 
 
+/**
+ * Granite UI {@link DataSource} servlet that populates dropdown options for
+ * configured CDN purge keys from {@link CdnPurgeKeyServiceFactory}.
+ *
+ * @author martinknyazyan
+ */
 @SlingServletResourceTypes(
         resourceTypes = CdnPurgeKeysDatasourceServlet.RESOURCE_TYPE,
         methods = HttpConstants.METHOD_GET
@@ -38,16 +44,34 @@ public class CdnPurgeKeysDatasourceServlet extends SlingSafeMethodsServlet {
     private static final String PN_TEXT = "text";
     private static final String PN_VALUE = "value";
 
+    /**
+     * Sling resource type handled by this datasource servlet.
+     */
     static final String RESOURCE_TYPE = "cdn/purge/keys";
 
     private final CdnPurgeKeyServiceFactory cdnPurgeKeyServiceFactory;
 
+    /**
+     * Creates a new {@link CdnPurgeKeysDatasourceServlet} bound to the given
+     * {@link CdnPurgeKeyServiceFactory}.
+     *
+     * @param factory the factory tracking configured {@link CdnPurgeKeyService} instances
+     */
     @Activate
     public CdnPurgeKeysDatasourceServlet(@Reference final CdnPurgeKeyServiceFactory factory) {
         cdnPurgeKeyServiceFactory = factory;
     }
 
 
+    /**
+     * Populates the {@link DataSource} request attribute with a {@link SimpleDataSource}
+     * containing option resources for each available purge key, or an empty
+     * {@link SimpleDataSource} when none are configured.
+     *
+     * @param request  the incoming Sling GET request
+     * @param response the Sling HTTP response
+     * @throws IOException if an I/O error occurs while handling the request
+     */
     @Override
     protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response)
             throws IOException {

@@ -28,6 +28,11 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * Sling servlet handling CDN cache purge form submissions at {@link #PATH}.
+ *
+ * @author martinknyazyan
+ */
 @SlingServletResourceTypes(
         resourceTypes = {},
         methods = HttpConstants.METHOD_GET
@@ -40,15 +45,34 @@ import java.nio.charset.StandardCharsets;
 public class PurgeCacheFormHandler extends SlingAllMethodsServlet {
 
     private static final Logger log = LoggerFactory.getLogger(PurgeCacheFormHandler.class);
+    /**
+     * Servlet path at which CDN cache purge POST requests are handled.
+     */
     static final String PATH = "/bin/cdn/cache/flush";
 
     private final HttpClientProvider httpClientProvider;
 
+    /**
+     * Creates a new {@link PurgeCacheFormHandler} using the given {@link HttpClientProvider}.
+     *
+     * @param httpClientProvider provider supplying the shared {@link CloseableHttpClient}
+     */
     @Activate
     public PurgeCacheFormHandler(final @Reference HttpClientProvider httpClientProvider) {
         this.httpClientProvider = httpClientProvider;
     }
 
+    /**
+     * Handles CDN cache purge POST requests by validating parameters, executing the
+     * {@code PURGE} HTTP request against the target host, and returning HTTP {@code 200}
+     * on success, {@code 400} for invalid parameters, the upstream status code and body
+     * on non-200 responses, or {@code 500} if execution fails.
+     *
+     * @param request  the incoming Sling POST request containing purge parameters
+     * @param response the Sling plain-text response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if writing to the response fails
+     */
     @Override
     protected void doPost(SlingHttpServletRequest request, SlingHttpServletResponse response) throws ServletException, IOException {
         final PurgeCacheParams purgeCacheParams = PurgeCacheParams.from(request);
@@ -88,6 +112,12 @@ public class PurgeCacheFormHandler extends SlingAllMethodsServlet {
         }
     }
 
+    /**
+     * Builds the HTTP {@code PURGE} request for the given {@link PurgeCacheParams}.
+     *
+     * @param purgeCacheParams validated purge request parameters
+     * @return the constructed {@link HttpUriRequest}
+     */
     private HttpUriRequest buildRequest(final PurgeCacheParams purgeCacheParams) {
         final RequestBuilder requestBuilder = RequestBuilder.create("PURGE")
                 .setUri(URI.create(purgeCacheParams.getHost().trim()))
