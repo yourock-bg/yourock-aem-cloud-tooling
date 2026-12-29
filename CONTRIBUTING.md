@@ -55,7 +55,7 @@ git push origin feature/my-feature
 
 ### 8. Open a Pull Request
 
-Open a Pull Request on GitHub:
+Open a Pull Request on GitHub. Please follow the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) when submitting a pull request!
 
 - **Base repository:** `yourock-bg/yourock-aem-cloud-tooling`
 - **Base branch:** `main`
