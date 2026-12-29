@@ -7,18 +7,8 @@ Contributions are welcome, including bug fixes, improvements, documentation upda
 ## Getting Started
 
 1. Fork this repository.
-2. Clone your fork:
-
-   ```bash
-   git clone https://github.com/yourock-bg/yourock-aem-cloud-tooling.git
-   ```
-
-3. Create a feature branch:
-
-   ```bash
-   git checkout -b feature/my-feature
-   ```
-
+2. Clone your fork.
+3. Create a feature branch.
 4. Implement your changes.
 5. Run the tests and verify that the build succeeds.
 6. Commit your changes and push your branch.
