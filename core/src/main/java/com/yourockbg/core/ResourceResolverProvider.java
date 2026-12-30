@@ -10,6 +10,12 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Map;
 
+/**
+ * Immediate OSGi service component that provides service {@link ResourceResolver} instances
+ * for configured subservices via {@link ResourceResolverFactory}.
+ *
+ * @author martinknyazyan
+ */
 @Component(
         immediate = true,
         service = ResourceResolverProvider.class
@@ -20,6 +26,13 @@ public class ResourceResolverProvider {
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
 
+    /**
+     * Returns a service {@link ResourceResolver} for the given subservice name.
+     *
+     * @param service the subservice name mapped via {@link ResourceResolverFactory#SUBSERVICE}
+     * @return the {@link ResourceResolver} for the requested subservice
+     * @throws IllegalStateException if a {@link LoginException} occurs while obtaining the resolver
+     */
     public ResourceResolver getResourceResolver(final String service) {
         try {
             return resourceResolverFactory.getServiceResourceResolver(Map.of(ResourceResolverFactory.SUBSERVICE, service));
