@@ -11,10 +11,18 @@ import org.osgi.service.component.annotations.Deactivate;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * OSGi service component that provides a shared, pooled {@link CloseableHttpClient} instance.
+ *
+ * @author martinknyazyan
+ */
 @Component(service = HttpClientProvider.class)
 public class HttpClientProvider {
     private final CloseableHttpClient httpClient;
 
+    /**
+     * Activates the component and initializes the underlying {@link CloseableHttpClient}.
+     */
     @Activate
     public HttpClientProvider() {
         final PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
@@ -33,11 +41,19 @@ public class HttpClientProvider {
         this.httpClient = builder.build();
     }
 
+    /**
+     * Deactivates the component and quietly closes the managed {@link CloseableHttpClient}.
+     */
     @Deactivate
     protected void deactivate() {
         IOUtils.closeQuietly(httpClient);
     }
 
+    /**
+     * Returns the configured {@link CloseableHttpClient} instance.
+     *
+     * @return the managed {@link CloseableHttpClient}
+     */
     public CloseableHttpClient getHttpClient() {
         return httpClient;
     }

@@ -47,7 +47,12 @@ import static java.util.Objects.nonNull;
 )
 public class PurgeCacheFormHandler extends SlingAllMethodsServlet {
 
+    public static final String METHOD_PURGE = "PURGE";
+    private static final String HEADER_AEM_PURGE_KEY = "X-AEM-Purge-Key";
+    private static final String HEADER_AEM_PURGE = "X-AEM-Purge";
+    private static final String HEADER_SURROGATE_KEY = "Surrogate-Key";
     private static final Logger log = LoggerFactory.getLogger(PurgeCacheFormHandler.class);
+
     /**
      * Servlet path at which CDN cache purge POST requests are handled.
      */
@@ -127,12 +132,12 @@ public class PurgeCacheFormHandler extends SlingAllMethodsServlet {
      * @return the constructed {@link HttpUriRequest}
      */
     private HttpUriRequest buildRequest(final PurgeCacheParams purgeCacheParams) {
-        final RequestBuilder requestBuilder = RequestBuilder.create("PURGE")
+        final RequestBuilder requestBuilder = RequestBuilder.create(METHOD_PURGE)
                 .setUri(URI.create(purgeCacheParams.getHost().trim()))
-                .addHeader("X-AEM-Purge-Key", purgeCacheParams.getPurgeKey())
-                .addHeader("X-AEM-Purge", purgeCacheParams.getPurgeType().getValue());
+                .addHeader(HEADER_AEM_PURGE_KEY, purgeCacheParams.getPurgeKey())
+                .addHeader(HEADER_AEM_PURGE, purgeCacheParams.getPurgeType().getValue());
         if (StringUtils.isNotBlank(purgeCacheParams.getSurrogateKey())) {
-            requestBuilder.addHeader("Surrogate-Key", purgeCacheParams.getSurrogateKey());
+            requestBuilder.addHeader(HEADER_SURROGATE_KEY, purgeCacheParams.getSurrogateKey());
         }
         if (MapUtils.isNotEmpty(purgeCacheParams.getExtraHeaders())) {
             purgeCacheParams.getExtraHeaders()
