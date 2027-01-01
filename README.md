@@ -31,7 +31,7 @@ All tools provided by this project can be found in AEM by navigating to **Tools*
    <dependency>
        <groupId>com.yourock-bg</groupId>
        <artifactId>yourock-aem-cloud-tooling.all</artifactId>
-       <version>1.0.0</version>
+       <version><!-- Replace with the latest release version --></version>
        <type>zip</type>
    </dependency>
    ```
